@@ -14,7 +14,7 @@ import { ClienteModule } from './modules/clientes/clientes.module';
       username: 'postgres',
       password: '123456',
       database: 'tiendaux',
-      autoLoadEntities: true,
+      entities: [__dirname + '/**/*.entity{.ts,.js}'],
       synchronize: true,
     }),
     ClienteModule,
