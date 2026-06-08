@@ -1,26 +1,73 @@
-import { Injectable } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+
+import { Producto } from './entities/producto.entity';
+import { Categoria } from '../categoria/entities/categoria.entity';
+
 import { CreateProductoDto } from './dto/create-producto.dto';
 import { UpdateProductoDto } from './dto/update-producto.dto';
 
 @Injectable()
 export class ProductoService {
-  create(createProductoDto: CreateProductoDto) {
-    return 'This action adds a new producto';
-  }
+  constructor(
+    @InjectRepository(Producto)
+    private productoRepo: Repository<Producto>,
 
+    @InjectRepository(Categoria)
+    private categoriaRepo: Repository<Categoria>,
+  ) {}
   findAll() {
-    return `This action returns all producto`;
+    return this.productoRepo.find({
+      relations: ['categoria'],
+    });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} producto`;
+  async findOne(id: number) {
+    const producto = await this.productoRepo.findOne({
+      where: { idProducto: id },
+      relations: ['categoria'],
+    });
+
+    if (!producto) {
+      throw new NotFoundException('Producto no encontrado');
+    }
+
+    return producto;
   }
 
-  update(id: number, updateProductoDto: UpdateProductoDto) {
-    return `This action updates a #${id} producto`;
+  async create(dto: CreateProductoDto) {
+    const categoria = await this.categoriaRepo.findOne({
+      where: { idCategoria: dto.idCategoria },
+    });
+    if (!categoria) {
+      throw new NotFoundException('Categoria no encontrada');
+    }
+
+    const producto = this.productoRepo.create({
+      nombre: dto.nombre,
+      descripcion: dto.descripcion,
+      precio: dto.precio,
+      stock: dto.stock,
+      categoria,
+    });
+
+    return this.productoRepo.save(producto);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} producto`;
+  async update(id: number, dto: UpdateProductoDto) {
+    const producto = await this.findOne(id);
+
+    Object.assign(producto, dto);
+
+    return this.productoRepo.save(producto);
+  }
+  async remove(id: number) {
+    const producto = await this.findOne(id);
+    return this.productoRepo.remove(producto);
   }
 }

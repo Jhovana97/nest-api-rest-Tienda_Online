@@ -1,4 +1,22 @@
 GET http://localhost:3000/clientes
 
 ###
+GET http://localhost:3000/clientes/1
+###
 POST http://localhost:3000/clientes
+Content-Type: application/json
+
+{
+  "nombres": 3435,
+  "paterno": "Perez",
+  "materno": "Gomez",
+  "email": "juan.perez@example.com"
+}
+
+###
+PATCH http://localhost:3000/clientes/1
+Content-Type: application/json
+
+{
+  "nombres": 1323
+}

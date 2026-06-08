@@ -1,26 +1,73 @@
-import { Injectable } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+
+import { Orden } from './entities/orden.entity';
+import { Clientes } from '../clientes/entities/cliente.entity';
+
 import { CreateOrdenDto } from './dto/create-orden.dto';
 import { UpdateOrdenDto } from './dto/update-orden.dto';
 
 @Injectable()
 export class OrdenService {
-  create(createOrdenDto: CreateOrdenDto) {
-    return 'This action adds a new orden';
-  }
+  constructor(
+    @InjectRepository(Orden)
+    private ordenRepo: Repository<Orden>,
+
+    @InjectRepository(Clientes)
+    private clientesRepo: Repository<Clientes>,
+  ) {}
 
   findAll() {
-    return `This action returns all orden`;
+    return this.ordenRepo.find({
+      relations: ['cliente', 'productos'],
+    });
+  }
+async findOne(id: number) {
+    const orden = await this.ordenRepo.findOne({
+      where: { idOrden: id },
+      relations: ['cliente', 'productos', 'productos.producto'],
+    });
+
+    if (!orden) {
+      throw new NotFoundException('Orden no encontrada');
+    }
+
+    return orden;
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} orden`;
+  async create(dto: CreateOrdenDto) {
+    const cliente = await this.clientesRepo.findOne({
+      where: { idClientes: dto.idCliente },
+    });
+
+    if (!cliente) {
+      throw new NotFoundException('Cliente no encontrado');
+    }
+
+    const orden = this.ordenRepo.create({
+      estado: dto.estado,
+      total: dto.total,
+      cliente,
+    });
+
+    return this.ordenRepo.save(orden);
   }
 
-  update(id: number, updateOrdenDto: UpdateOrdenDto) {
-    return `This action updates a #${id} orden`;
+  async update(id: number, dto: UpdateOrdenDto) {
+    const orden = await this.findOne(id);
+
+    Object.assign(orden, dto);
+
+    return this.ordenRepo.save(orden);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} orden`;
+  async remove(id: number) {
+    const orden = await this.findOne(id);
+    return this.ordenRepo.remove(orden);
   }
 }

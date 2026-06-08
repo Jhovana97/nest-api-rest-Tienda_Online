@@ -1,12 +1,4 @@
-import {
-    Entity,
-    PrimaryGeneratedColumn,
-    Column,
-    OneToMany,
-    CreateDateColumn,
-    UpdateDateColumn,
-    DeleteDateColumn,
-} from 'typeorm';
+import {Entity,PrimaryGeneratedColumn,Column,OneToMany,CreateDateColumn,UpdateDateColumn,DeleteDateColumn,} from 'typeorm';
 
 import { Orden } from '../../orden/entities/orden.entity';
 
